@@ -42,6 +42,17 @@ window.SITE = {
      links:           → any of pdf, arxiv, code, doi, dataset, slides, poster, video       */
   publications: [
     {
+      title: "Linear-Time Context Compression with State-Space Encoding",
+      authors: ["Marc Serra Ortega", "Andrey Barsky", "Carlos Boned Riera", "Tomás Ockier", "Dimosthenis Karatzas"],
+      venue: "AAAI",
+      year: 2027,
+      featured: false,
+      image: "assets/img/boa.svg",
+      summary: "Boa: a Mamba encoder compresses long contexts in a single linear-time pass so a frozen language model can read them, at up to 16× compression.",
+      page: "",
+      links: { project: "https://mserra0.github.io/boa-context-compression/", arxiv: "https://arxiv.org/abs/2610.33006" },
+    },
+    {
       title: "Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers",
       authors: ["Carlos Boned Riera", "David Romero Sanchez", "Oriol Ramos Terrades"],
       venue: "arXiv",
@@ -51,17 +62,6 @@ window.SITE = {
       summary: "SSoG replaces dense self-attention with a mixture of separable Gaussian kernels: subquadratic, globally Lipschitz, and +2.2–4.1 Top-1 on CIFAR-100 with fewer parameters.",
       page: "papers/ssog/",
       links: { arxiv: "https://arxiv.org/abs/2611.08236", explorer: "papers/ssog/explorer.html" },
-    },
-    {
-      title: "Linear-Time Context Compression with State-Space Encoding",
-      authors: ["Marc Serra Ortega", "Andrey Barsky", "Carlos Boned Riera", "Tomás Ockier", "Dimosthenis Karatzas"],
-      venue: "arXiv",
-      year: 2026,
-      featured: false,
-      image: "assets/img/boa.svg",
-      summary: "Boa: a Mamba encoder compresses long contexts in a single linear-time pass so a frozen language model can read them, at up to 16× compression.",
-      page: "",
-      links: { project: "https://mserra0.github.io/boa-context-compression/", arxiv: "https://arxiv.org/abs/2610.33006" },
     },
     {
       title: "ICDAR 2026 Competition on Long-Term Handwriting Author Identification",
@@ -132,8 +132,9 @@ window.SITE = {
   ],
 
   /* ---------- OTHER SECTIONS — newest first (leave [] to hide) ------------- */
+  // Newest first. You can use HTML links: <a href="...">text</a>
   news: [
-    // { date: "Nov 2026", text: "..." },
+    { date: "Dec 2026", text: "Our paper <a href=\"https://mserra0.github.io/boa-context-compression/\">Linear-Time Context Compression with State-Space Encoding</a> (Boa) has been accepted to <b>AAAI 2027</b>!" },
   ],
 
   experience: [
