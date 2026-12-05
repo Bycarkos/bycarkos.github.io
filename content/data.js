@@ -102,7 +102,7 @@ window.SITE = {
       venue: "ICDAR",
       year: 2024,
       featured: false,
-      image: "",
+      image: "assets/img/geocontrastnet.png",
       summary: "Key–value relations in forms from geometric and visual features, without OCR text.",
       page: "",
       links: { arxiv: "https://arxiv.org/abs/2405.03104" },
