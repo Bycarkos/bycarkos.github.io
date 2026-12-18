@@ -147,6 +147,7 @@ window.SITE = {
   ],
 
   talks: [
+    { when: "Dec 2026", text: "Introduction to Deep Learning — seminar for PhD students in Computer Science, UAB (2nd edition) · <a href=\"assets/talks/intro_deep_learning_2026.pdf\">slides</a>" },
     { when: "May 2026", text: "Seminar on Knowledge Graphs — Summer School on Document Analysis" },
     { when: "Jan 2026", text: "Introduction to Machine Learning and Deep Learning — for high-school students in the <i>Bojos per la IA</i> programme (IIIA-CSIC, <i>Bojos per la Ciència</i>)" },
     { when: "Dec 2025", text: "Introduction to Deep Learning — seminar for PhD students in Computer Science, UAB" },
