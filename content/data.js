@@ -136,6 +136,7 @@ window.SITE = {
   news: [
     { date: "Dec 2026", text: "Our paper <a href=\"papers/ssog/\">Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers</a> (SSoG) has been accepted to <b>ICLR 2027</b>!" },
     { date: "Dec 2026", text: "Our paper <a href=\"https://mserra0.github.io/boa-context-compression/\">Linear-Time Context Compression with State-Space Encoding</a> (Boa) has been accepted to <b>AAAI 2027</b>!" },
+    { date: "May 2026", text: "Our paper <a href=\"https://cvc-dag.github.io/anyscript/\">ICDAR 2026 Competition on Long-Term Handwriting Author Identification</a> (AnyScript) has been accepted to <b>ICDAR 2026</b>!" },
   ],
 
   experience: [
