@@ -53,10 +53,10 @@ window.PAPER = {
   ],
 
   bibtex: `
-@article{boned2026ssog,
-  title   = {Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers},
-  author  = {Boned Riera, Carlos and Romero Sanchez, David and Ramos Terrades, Oriol},
-  journal = {arXiv preprint arXiv:2611.08236},
-  year    = {2026}
+@inproceedings{boned2027ssog,
+  title     = {Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers},
+  author    = {Boned Riera, Carlos and Romero Sanchez, David and Ramos Terrades, Oriol},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
 }`,
 };

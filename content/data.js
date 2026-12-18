@@ -55,8 +55,8 @@ window.SITE = {
     {
       title: "Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers",
       authors: ["Carlos Boned Riera", "David Romero Sanchez", "Oriol Ramos Terrades"],
-      venue: "arXiv",
-      year: 2026,
+      venue: "ICLR",
+      year: 2027,
       featured: true,
       image: "assets/img/ssog.jpg",
       summary: "SSoG replaces dense self-attention with a mixture of separable Gaussian kernels: subquadratic, globally Lipschitz, and +2.2–4.1 Top-1 on CIFAR-100 with fewer parameters.",
@@ -134,6 +134,7 @@ window.SITE = {
   /* ---------- OTHER SECTIONS — newest first (leave [] to hide) ------------- */
   // Newest first. You can use HTML links: <a href="...">text</a>
   news: [
+    { date: "Dec 2026", text: "Our paper <a href=\"papers/ssog/\">Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers</a> (SSoG) has been accepted to <b>ICLR 2027</b>!" },
     { date: "Dec 2026", text: "Our paper <a href=\"https://mserra0.github.io/boa-context-compression/\">Linear-Time Context Compression with State-Space Encoding</a> (Boa) has been accepted to <b>AAAI 2027</b>!" },
   ],
 
