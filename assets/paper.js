@@ -27,6 +27,14 @@
     figure: (b) => `<figure class="fig"><img src="${esc(b.src)}" alt="${esc(b.alt || "")}" loading="lazy">
         ${b.caption ? `<figcaption>${b.label ? `<b>${esc(b.label)}</b>` : ""}${b.caption}</figcaption>` : ""}</figure>`,
     code: (b) => `<pre class="code"><button class="copy" data-copy>copy</button><code>${esc(b.code)}</code></pre>`,
+    // A formula split into terms, each with a coloured label underneath.
+    // items: [["$\\mu$", "center", "mu"], ...]  (third value = colour: q, mu, sig, lam, or empty)
+    terms: (b) => `<div class="terms${b.small ? " terms--small" : ""}">${(b.items || []).map(([tex, label, c]) =>
+      `<span class="term${c ? " c-" + esc(c) : ""}"><span>${tex}</span><small>${label || "&nbsp;"}</small></span>`).join("")}</div>`,
+    // An interactive figure drawn by a script listed in `scripts` (see papers/ssog/figures.js).
+    widget: (b) => `<figure class="panel widget"><div class="widget__body" data-widget="${esc(b.name)}"></div>
+        ${b.caption ? `<figcaption class="cap">${b.caption}</figcaption>` : ""}</figure>`,
+    html: (b) => b.html || "",
   };
 
   const out = [];
@@ -36,10 +44,12 @@
     <p class="paper-venue">${esc(pub.venue || "")} ${esc(pub.year || "")}</p>
     <p class="paper-links">${links.join("")}</p>`);
   if (D.tldr) out.push(`<p class="tldr">${esc(D.tldr).replace(/\*(.+?)\*/g, "<em>$1</em>")}</p>`);
-  if (D.abstract) out.push(`<h2>Abstract</h2>${paras(D.abstract)}`);
+  const abstract = D.abstract ? `<h2 id="abstract">Abstract</h2>${paras(D.abstract)}` : "";
+  if (!D.abstractAtEnd) out.push(abstract);
   (D.sections || []).forEach((s) => {
-    out.push(`<h2${s.id ? ` id="${esc(s.id)}"` : ""}>${esc(s.name)}</h2>${(s.blocks || []).map((b) => (blocks[b.type] || blocks.text)(b)).join("")}`);
+    out.push(`${s.kicker ? `<p class="kicker">${esc(s.kicker)}</p>` : ""}<h2${s.id ? ` id="${esc(s.id)}"` : ""}${s.kicker ? ` class="claim"` : ""}>${esc(s.name)}</h2>${(s.blocks || []).map((b) => (blocks[b.type] || blocks.text)(b)).join("")}`);
   });
+  if (D.abstractAtEnd) out.push(abstract);
   if ((D.artifacts || []).length) {
     out.push(`<h2 id="artifacts">Artifacts</h2><ul class="artifacts">${D.artifacts.map((a) =>
       `<li>${esc(a.kind)}: <a href="${esc(a.href)}">${esc(a.label)}</a>${a.note ? ` <span class="note">(${esc(a.note)})</span>` : ""}</li>`).join("")}</ul>`);
@@ -64,4 +74,17 @@
       throwOnError: false,
     });
   }
+
+  // Interactive figures: load this paper's scripts (relative to its folder), then draw each widget.
+  const mount = () => app.querySelectorAll("[data-widget]").forEach((el) => {
+    const draw = (window.PAPER_WIDGETS || {})[el.dataset.widget];
+    if (draw) { try { draw(el); } catch (e) { console.error("widget " + el.dataset.widget, e); } }
+  });
+  const scripts = [].concat(D.scripts || []);
+  (function next(i) {
+    if (i >= scripts.length) return mount();
+    const s = document.createElement("script");
+    s.src = scripts[i]; s.onload = s.onerror = () => next(i + 1);
+    document.body.appendChild(s);
+  })(0);
 })();
