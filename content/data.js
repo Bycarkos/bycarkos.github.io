@@ -81,7 +81,7 @@ window.SITE = {
       year: 2025,
       featured: true,
       image: "assets/img/odevit.png",
-      summary: "The Vision Transformer written as an ODE: competitive on CIFAR-10/100 with up to 10× fewer parameters.",
+      summary: "The ViT encoder as one ODE with a single shared vector field: accuracy nearly independent of the number of solver steps, and the learned flow can be run backwards to recover the image.",
       page: "papers/ode-vit/",
       links: { arxiv: "https://arxiv.org/abs/2511.16501" },
     },
