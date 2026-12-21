@@ -277,4 +277,108 @@
     }
     draw(keys[0]);
   };
+
+  /* ---------- Inversion: an image as the initial condition (illustration) ----------
+     The photo is x(0). Moving forward, it follows a toy vector field to the "otter"
+     region; its pixels are swirled, re-coloured per patch and mixed with a fixed noise
+     field, all smoothly in t. Every step is invertible, so dragging back to t = 0
+     recovers the photo exactly. A visual stand-in for the hidden state, not the model. */
+  W.otterflow = function (root) {
+    const VW = 560, VH = 340, c = [330, 360], r0 = [-240, -110], A = 1.5, N = 24, n = 128, P = 16;
+    const CLS = [["otter", 423, 113, C.lam], ["beaver", 110, 95, C.mu], ["seal", 470, 262, C.sig], ["cat", 245, 292, C.red]];
+    const pos = (s) => { const a = A * s; return [c[0] + r0[0] * Math.cos(a) - r0[1] * Math.sin(a), c[1] + r0[0] * Math.sin(a) + r0[1] * Math.cos(a)]; };
+    let s = 0, prev = 0, playing = false, raf = 0, src = null;
+
+    const ctl = bar(root, "Flow of the hidden state");
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "seg"; btn.style.cssText = "border:0;cursor:pointer;padding:6px 14px;font:inherit;font-weight:700;color:" + C.q;
+    ctl.appendChild(btn);
+
+    // manifold + the image travelling on it
+    const stage = document.createElement("div"); stage.style.position = "relative"; root.appendChild(stage);
+    const sv = svg(stage, VW, VH), D = defs(sv);
+    el("path", { d: "M28,58 L536,18 L548,300 L14,332 Z", fill: "#f3efe7", stroke: "#9aa0a6", "stroke-width": 1.2 }, sv);
+    for (let y = 40; y < 330; y += 36) for (let x = 40; x < 540; x += 40) {
+      if (y < 58 - (x - 28) * 40 / 508 + 8 || y > 332 - (x - 14) * 32 / 534 - 8) continue;
+      const v = [-(y - c[1]), x - c[0]], m = Math.hypot(v[0], v[1]) || 1;
+      arrow(sv, D, x - v[0] / m * 6, y - v[1] / m * 6, x + v[0] / m * 6, y + v[1] / m * 6, "#9aa0a6", "g", 1.1);
+    }
+    CLS.forEach(([name, x, y, col]) => {
+      el("ellipse", { cx: x, cy: y, rx: 58, ry: 36, fill: rgba(col, 0.12), stroke: col, "stroke-dasharray": "5 4", "stroke-width": 1.6 }, sv);
+      txt(sv, x, y - 42, name, { "text-anchor": "middle", fill: col, "font-weight": 700, "font-size": 12 });
+    });
+    const full = []; for (let i = 0; i <= 120; i++) full.push(pos(i / 120));
+    el("path", { d: pathOf(full), fill: "none", stroke: rgba(C.q, 0.25), "stroke-width": 6, "stroke-linecap": "round" }, sv);
+    const trail = el("path", { fill: "none", stroke: C.q, "stroke-width": 3, "stroke-linecap": "round" }, sv);
+    for (let k = 0; k <= N; k++) { const p = pos(k / N); el("circle", { cx: p[0], cy: p[1], r: 2.2, fill: "#fff", stroke: C.q, "stroke-width": 1.2 }, sv); }
+    const p0 = pos(0), pT = pos(1);
+    txt(sv, p0[0], p0[1] + 52, "x(0): the image", { "text-anchor": "middle", "font-size": 12, "font-weight": 700 });
+    txt(sv, pT[0] + 66, pT[1] + 52, "x(T)", { "text-anchor": "middle", "font-size": 12, "font-weight": 700 });
+    const thumb = document.createElement("canvas"); thumb.width = thumb.height = n;
+    thumb.style.cssText = "position:absolute;width:12%;transform:translate(-50%,-50%);border:2px solid " + C.q + ";border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);background:#ddd";
+    stage.appendChild(thumb);
+
+    // big view of the state, classifier read-out, slider
+    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px";
+    const big = document.createElement("canvas"); big.width = big.height = n; big.style.cssText = "width:150px;height:150px;border-radius:6px;border:1px solid " + C.grid;
+    const info = document.createElement("div"); info.style.cssText = "flex:1 1 220px;min-width:200px";
+    row.appendChild(big); row.appendChild(info); root.appendChild(row);
+    const sl = slider(root, "time t", "c-q", 0, 1000, 1, 0, (v, out) => { s = v / 1000; out.textContent = (s).toFixed(2) + " T"; render(); });
+    sl.addEventListener("pointerdown", stop);
+    const cap = note(root);
+    cap.innerHTML = "An illustration, not the trained model: the photo plays the role of x(0), and its pixels are swirled, re-coloured per patch and mixed with a fixed noise field as it moves along a toy field. Every step is invertible, so dragging back to t = 0 returns the exact photo, which is what ODE-ViT achieves on real images (Fig. 7 below). Photo: Mike Pennington, <a href=\"https://commons.wikimedia.org/wiki/File:Otter_(Lutra_lutra),_Westing_-_geograph.org.uk_-_3747431.jpg\">CC BY-SA 2.0</a>, cropped and transformed.";
+
+    // fixed noise field and per-patch colour angles (seeded, so the map is the same every time)
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const noise = new Float32Array(n * n * 3); for (let i = 0; i < noise.length; i++) noise[i] = (rnd() + rnd() + rnd() - 1.5) * 1.6;
+    const ang = new Float32Array((n / P) ** 2); for (let i = 0; i < ang.length; i++) ang[i] = (rnd() - 0.5) * 2 * Math.PI;
+    const g = big.getContext("2d"), img = g.createImageData(n, n);
+
+    function stateImage() {
+      const out = img.data, sw = 3.2 * s, mix = 0.6 * Math.pow(s, 1.15), h = n / 2;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const dx = x - h + 0.5, dy = y - h + 0.5, r = Math.hypot(dx, dy) / (h * 1.42), th = Math.atan2(dy, dx) - sw * (1 - r) * (1 - r);
+        const sx = Math.min(n - 1, Math.max(0, Math.round(h - 0.5 + Math.cos(th) * r * h * 1.42))), sy = Math.min(n - 1, Math.max(0, Math.round(h - 0.5 + Math.sin(th) * r * h * 1.42)));
+        const si = (sy * n + sx) * 4; let R = src[si], G = src[si + 1], B = src[si + 2];
+        // rotate the colour around the grey axis, by a per-patch angle that grows with t
+        const a = ang[((y / P) | 0) * (n / P) + ((x / P) | 0)] * s, ca = Math.cos(a), sa = Math.sin(a), k = (1 - ca) / 3, q = Math.sqrt(1 / 3) * sa;
+        const R2 = R * (ca + k) + G * (k - q) + B * (k + q), G2 = R * (k + q) + G * (ca + k) + B * (k - q), B2 = R * (k - q) + G * (k + q) + B * (ca + k);
+        const o = (y * n + x) * 4, z = (y * n + x) * 3;
+        out[o] = (1 - mix) * R2 + mix * (128 + 70 * noise[z]); out[o + 1] = (1 - mix) * G2 + mix * (128 + 70 * noise[z + 1]); out[o + 2] = (1 - mix) * B2 + mix * (128 + 70 * noise[z + 2]); out[o + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+    }
+    function render() {
+      const p = pos(s), back = s < prev - 1e-9; prev = s;
+      const tr = []; for (let i = 0; i <= 120 * s; i++) tr.push(pos(i / 120)); tr.push(p); trail.setAttribute("d", pathOf(tr));
+      thumb.style.left = (p[0] / VW * 100) + "%"; thumb.style.top = (p[1] / VH * 100) + "%";
+      if (src) { stateImage(); thumb.getContext("2d").drawImage(big, 0, 0); }
+      // linear classifier on [CLS]: softmax of (negative) squared distance to each class centre
+      const l = CLS.map(([, x, y]) => -((p[0] - x) ** 2 + (p[1] - y) ** 2) / (2 * 85 * 85)), m = Math.max(...l), e = l.map((v) => Math.exp(v - m)), Z = e.reduce((a, b) => a + b, 0);
+      const k = Math.round(s * N);
+      info.innerHTML = `<div style="font-weight:700;margin-bottom:4px">${s === 0 ? "t = 0: the input image" : s === 1 ? "t = T: hidden state read by the classifier" : back ? `Running backwards: Newton inverts step ${k + 1} → ${k}` : `Forward Euler step ${k} of ${N}`}</div>` +
+        CLS.map(([name, , , col], i) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><span style="width:52px">${name}</span>
+          <div class="mbar" style="flex:1;height:10px;border-radius:5px"><span style="width:${(100 * e[i] / Z).toFixed(1)}%;background:${col};border-radius:5px"></span></div>
+          <b style="width:40px;text-align:right;color:${col}">${Math.round(100 * e[i] / Z)}%</b></div>`).join("") +
+        `<div class="cap" style="margin-top:4px">${s === 0 ? "Recovered exactly: every step can be undone." : "Classifier on [CLS] at this point of the trajectory."}</div>`;
+      btn.textContent = playing ? "❚❚ pause" : s >= 1 ? "◀ invert back to the image" : "▶ play forward";
+    }
+    // play: forward to T, pause, back to 0, pause, repeat (like a looping GIF)
+    let dir = 1, hold = 0, last = 0;
+    function tick(now) {
+      const dt = Math.min(50, now - (last || now)); last = now;
+      if (hold > 0) hold -= dt; else { s = Math.min(1, Math.max(0, s + dir * dt / 3200)); if (s === 1 || s === 0) { dir = -dir; hold = 900; } }
+      sl.value = Math.round(s * 1000); sl.oninput();
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    function start() { if (playing) return; playing = true; last = 0; dir = s >= 1 ? -1 : 1; raf = requestAnimationFrame(tick); render(); }
+    function stop() { playing = false; cancelAnimationFrame(raf); render(); }
+    btn.onclick = () => (playing ? stop() : start());
+
+    const im = new Image();
+    im.onload = () => { const t = document.createElement("canvas"); t.width = t.height = n; const tg = t.getContext("2d"); tg.drawImage(im, 0, 0, n, n);
+      src = tg.getImageData(0, 0, n, n).data; render();
+      if ("IntersectionObserver" in window) { let auto = true; new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && auto) { auto = false; start(); } }), { threshold: 0.5 }).observe(stage); } };
+    im.src = "img/otter.jpg";
+    render();
+  };
 })();

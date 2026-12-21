@@ -83,6 +83,8 @@ window.PAPER = {
           ["$\\Rightarrow\\ x_k$", "solve with Newton, k = N−1, …, 0", "mu"],
         ]},
         { type: "text", body: ["Starting from the last hidden state, each step is inverted with Newton's method (matrix-free, with GMRES), and the recovered tokens are mapped back to pixels with the pseudo-inverse of the patch embedding. A step can be undone only if it does not fold, which needs $\\Delta t\\,\\|J\\| < 1$."] },
+        { type: "widget", name: "otterflow" },
+        { type: "text", body: ["Why can a step fail to be undone? Below, one step in 1-D: drag the slider to make the field's pull stronger."] },
         { type: "widget", name: "newton" },
         { type: "figure", src: "img/reconstructions.jpg", label: "Paper, Fig. 7.",
           caption: " One test image per dataset, reconstructed from the final hidden state. ODE-ViT (96 Euler steps) recovers the input on all six datasets with token errors of 10<sup>−7</sup> or less. The looped ViT (12 or 96 iterations) and the dense ViT recover only Oxford Pets and Flowers-102, with errors around 2 × 10<sup>−2</sup>; elsewhere the solver stops early or returns noise. Bottom: error accumulated along the backward pass." },
