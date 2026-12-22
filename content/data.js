@@ -91,7 +91,7 @@ window.SITE = {
       venue: "Scientific Data (Nature)",
       year: 2024,
       featured: true,
-      image: "assets/img/sidtd.png",
+      image: "assets/img/sidtd_forgeries.jpg",
       summary: "A public synthetic benchmark of ID and travel documents for training and evaluating forged-document detection.",
       page: "",
       links: { doi: "https://doi.org/10.1038/s41597-024-04160-9", arxiv: "https://arxiv.org/abs/2401.01858" },
