@@ -325,7 +325,7 @@
     const sl = slider(root, "time t", "c-q", 0, 1000, 1, 0, (v, out) => { s = v / 1000; out.textContent = (s).toFixed(2) + " T"; render(); });
     sl.addEventListener("pointerdown", stop);
     const cap = note(root);
-    cap.innerHTML = "An illustration, not the trained model: the photo plays the role of x(0), and its pixels are swirled, re-coloured per patch and mixed with a fixed noise field as it moves along a toy field. Every step is invertible, so dragging back to t = 0 returns the exact photo, which is what ODE-ViT achieves on real images (Fig. 7 below). Photo: Mike Pennington, <a href=\"https://commons.wikimedia.org/wiki/File:Otter_(Lutra_lutra),_Westing_-_geograph.org.uk_-_3747431.jpg\">CC BY-SA 2.0</a>, cropped and transformed.";
+    cap.innerHTML = "Photo: Mike Pennington, <a href=\"https://commons.wikimedia.org/wiki/File:Otter_(Lutra_lutra),_Westing_-_geograph.org.uk_-_3747431.jpg\">CC BY-SA 2.0</a>, cropped and transformed.";
 
     // fixed noise field and per-patch colour angles (seeded, so the map is the same every time)
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
