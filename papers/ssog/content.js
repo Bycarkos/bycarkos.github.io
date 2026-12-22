@@ -14,6 +14,9 @@ window.PAPER = {
   // Links shown under the title in addition to the ones in data.js (relative to this folder)
   extraLinks: { explorer: "explorer.html" },
 
+  // "Accepted at ..." button under the authors. Remove it to show plain "ICLR 2027" instead.
+  badge: { text: "Accepted at ICLR 2027", logo: "../../assets/img/iclr-mark-white.svg", href: "https://iclr.cc/Conferences/2027", color: "#35414d" },
+
   // Draws the  { type: "widget" }  figures below
   scripts: ["figures.js"],
 

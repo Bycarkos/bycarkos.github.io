@@ -41,7 +41,9 @@
   out.push(`<p class="back"><a href="../../">← ${esc(P.name)}</a></p>
     <h1 class="paper-title">${esc(title)}</h1>
     <p class="paper-authors">${authors(pub.authors, P)}</p>
-    <p class="paper-venue">${esc(pub.venue || "")} ${esc(pub.year || "")}</p>
+    ${D.badge
+      ? `<a class="badge" href="${esc(D.badge.href)}" style="background:${esc(D.badge.color || "#35414d")}">${D.badge.logo ? `<img src="${esc(D.badge.logo)}" alt="" height="26">` : ""}<span>${esc(D.badge.text)}</span></a>`
+      : `<p class="paper-venue">${esc(pub.venue || "")} ${esc(pub.year || "")}</p>`}
     <p class="paper-links">${links.join("")}</p>`);
   if (D.tldr) out.push(`<p class="tldr">${esc(D.tldr).replace(/\*(.+?)\*/g, "<em>$1</em>")}</p>`);
   const abstract = D.abstract ? `<h2 id="abstract">Abstract</h2>${paras(D.abstract)}` : "";
